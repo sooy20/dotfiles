@@ -2,6 +2,8 @@
 
 > *에디터 뒤로 픽셀 우주가 흘러간다...*
 
+![vscode-pixel-space preview](preview.png)
+
 VS Code 화면 위에 은은하게 깔리는 **도트 픽셀 우주** 레이어.
 Dracula 팔레트에 맞춰서 별, 별똥별, 행성, UFO, 우주비행사가 떠다니고 타이핑할 때마다 별가루가 튄다.
 

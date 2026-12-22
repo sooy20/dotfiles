@@ -50,6 +50,9 @@ Python + NumPy로 직접 생성한 **Bayer Ordered Dithering** 아트.
 ## 👾 VS Code 픽셀 우주
 
 에디터 위로 도트 별, 별똥별, 자전하는 행성, 가끔 지나가는 UFO와 우주비행사, 타이핑 별가루.
+
+![vscode-pixel-space preview](vscode-pixel-space/preview.png)
+
 → [`vscode-pixel-space/`](vscode-pixel-space/)
 
 ---
