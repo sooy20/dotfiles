@@ -1,0 +1,185 @@
+/* 🌌 Sooy Starfield — Dracula tone, subtle twinkle + shooting stars */
+
+#sooy-starfield {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+  mix-blend-mode: screen;
+  opacity: 0.6; /* 전체 밝기 — 더 은은하게: 0.4 / 더 선명하게: 0.8 */
+}
+
+/* ✨ 픽셀 별 — 네모 도트, 뚝뚝 끊기는 반짝임 */
+#sooy-starfield .sooy-star {
+  position: absolute;
+  width: var(--px);
+  height: var(--px);
+  background: var(--c);
+  opacity: 0.15;
+  animation: sooy-twinkle var(--dur) steps(3) var(--delay) infinite;
+}
+#sooy-starfield .sooy-star.tiny {
+  width: calc(var(--px) / 2);
+  height: calc(var(--px) / 2);
+}
+@keyframes sooy-twinkle {
+  0%, 100% { opacity: 0.12; }
+  50%      { opacity: var(--peak); }
+}
+
+/* ✦ 큰 별 — 평소엔 점, 가끔 십자로 번쩍 */
+#sooy-starfield .sooy-star.big {
+  --arm: color-mix(in srgb, var(--c) 70%, transparent);
+  --arm2: color-mix(in srgb, var(--c) 30%, transparent);
+  --n: calc(var(--px) * -1);
+  --x1: var(--px) 0 var(--arm), var(--n) 0 var(--arm), 0 var(--px) var(--arm), 0 var(--n) var(--arm);
+  --x2: calc(var(--px) * 2) 0 var(--arm2), calc(var(--px) * -2) 0 var(--arm2),
+        0 calc(var(--px) * 2) var(--arm2), 0 calc(var(--px) * -2) var(--arm2);
+  animation: sooy-sparkle var(--dur) steps(1) var(--delay) infinite;
+}
+@keyframes sooy-sparkle {
+  0%, 100% { opacity: 0.25; box-shadow: none; }
+  35%      { opacity: 0.6;  box-shadow: none; }
+  45%      { opacity: 1;    box-shadow: var(--x1); }
+  52%      { opacity: 1;    box-shadow: var(--x1), var(--x2); }
+  62%      { opacity: 1;    box-shadow: var(--x1); }
+  72%      { opacity: 0.6;  box-shadow: none; }
+}
+
+/* 🌠 픽셀 별똥별 — 계단식 꼬리, 도트 단위로 이동 */
+#sooy-starfield .sooy-meteor {
+  position: absolute;
+  image-rendering: pixelated;
+  opacity: 0;
+  filter: drop-shadow(0 0 3px rgba(255, 121, 198, 0.6));
+  animation: sooy-meteor var(--mdur) steps(var(--msteps)) forwards;
+}
+@keyframes sooy-meteor {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  8%   { opacity: 1; }
+  70%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(var(--mx), var(--my)); }
+}
+
+/* 🪐 픽셀 행성 — 캔버스에 도트로 렌더 */
+#sooy-starfield .sooy-planet {
+  position: absolute;
+  width: var(--w);
+  height: var(--w);
+  opacity: var(--op);
+  animation: sooy-drift var(--fdur) steps(var(--fsteps)) var(--fdelay) infinite alternate;
+}
+#sooy-starfield .sooy-planet canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 3px var(--c));
+}
+
+/* 🌙 위성 — 네모 도트가 뚝뚝 끊기며 공전 */
+#sooy-starfield .sooy-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--orbit);
+  height: var(--orbit);
+  margin: calc(var(--orbit) / -2) 0 0 calc(var(--orbit) / -2);
+  animation: sooy-spin var(--odur) steps(24) infinite;
+}
+#sooy-starfield .sooy-moon {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--px);
+  height: var(--px);
+  margin-left: calc(var(--px) / -2);
+  background: #f8f8f2;
+  box-shadow: 0 0 3px #f8f8f2;
+  animation: sooy-spin var(--odur) steps(24) infinite reverse;
+}
+
+@keyframes sooy-drift {
+  0%   { transform: translate(0, 0); }
+  100% { transform: translate(var(--dx), var(--dy)); }
+}
+@keyframes sooy-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* 🛸 UFO — 가끔 화면을 가로질러 감 */
+#sooy-starfield .sooy-ufo {
+  position: absolute;
+  left: 0;
+  top: var(--y);
+  animation: sooy-fly var(--udur) steps(var(--usteps)) forwards;
+}
+@keyframes sooy-fly {
+  from { transform: translateX(var(--from)); }
+  to   { transform: translateX(var(--to)); }
+}
+#sooy-starfield .sooy-ufo-bob {
+  position: relative;
+  animation: sooy-bob 0.9s steps(1) infinite alternate;
+}
+@keyframes sooy-bob {
+  0%   { transform: translateY(0); }
+  50%  { transform: translateY(calc(var(--px) * -1)); }
+  100% { transform: translateY(calc(var(--px) * -1)); }
+}
+#sooy-starfield .sooy-ufo canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+#sooy-starfield .sooy-ufo-body {
+  position: relative;
+  z-index: 1;
+  filter: drop-shadow(0 0 3px rgba(139, 233, 253, 0.7));
+}
+#sooy-starfield .sooy-beam {
+  position: absolute;
+  left: 50%;
+  top: calc(100% - var(--px));
+  transform: translateX(-50%);
+  opacity: 0;
+}
+#sooy-starfield .sooy-ufo.beaming .sooy-beam {
+  animation: sooy-beam 1.8s steps(5) forwards;
+}
+@keyframes sooy-beam {
+  0%   { opacity: 0; }
+  20%  { opacity: 0.85; }
+  80%  { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+/* ⌨️ 타이핑 스파클 — 커서에서 도트 별가루가 톡 */
+#sooy-starfield .sooy-spark {
+  position: absolute;
+  width: var(--px);
+  height: var(--px);
+  background: var(--c);
+  animation: sooy-spark var(--sdur) steps(6) forwards;
+}
+#sooy-starfield .sooy-spark.x {
+  --arm: color-mix(in srgb, var(--c) 60%, transparent);
+  box-shadow: var(--px) 0 var(--arm), calc(var(--px) * -1) 0 var(--arm),
+              0 var(--px) var(--arm), 0 calc(var(--px) * -1) var(--arm);
+}
+@keyframes sooy-spark {
+  0%   { opacity: 1; transform: translate(0, 0); }
+  60%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(var(--tx), var(--ty)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #sooy-starfield .sooy-star { animation: none; opacity: 0.5; }
+  #sooy-starfield .sooy-meteor,
+  #sooy-starfield .sooy-ufo,
+  #sooy-starfield .sooy-spark { display: none; }
+  #sooy-starfield .sooy-planet,
+  #sooy-starfield .sooy-orbit,
+  #sooy-starfield .sooy-moon { animation: none; }
+}

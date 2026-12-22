@@ -47,6 +47,13 @@ Python + NumPy로 직접 생성한 **Bayer Ordered Dithering** 아트.
 
 ---
 
+## 👾 VS Code 픽셀 우주
+
+에디터 위로 도트 별, 별똥별, 자전하는 행성, 가끔 지나가는 UFO, 타이핑 별가루.
+→ [`vscode-pixel-space/`](vscode-pixel-space/)
+
+---
+
 ## 🛸 설치된 툴
 
 ```
@@ -68,4 +75,5 @@ dotfiles/
 ├── .config/
 │   ├── ghostty/config          # Ghostty 터미널 설정
 │   └── fastfetch/cat.txt       # 시작화면 고양이 ASCII 아트
+├── vscode-pixel-space/         # VS Code 픽셀 우주 배경 (CSS + JS)
 ```
