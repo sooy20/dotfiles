@@ -5,6 +5,8 @@
   const METEOR_MAX_GAP = 22000;       // 별똥별 최대 간격 (ms)
   const UFO_FIRST = [20000, 60000];   // 켜고 나서 첫 UFO 등장 (ms 범위)
   const UFO_GAP = [120000, 300000];   // 이후 UFO 간격 (2~5분)
+  const ASTRO_FIRST = [40000, 90000]; // 켜고 나서 첫 우주비행사 등장 (ms 범위)
+  const ASTRO_GAP = [180000, 360000]; // 이후 우주비행사 간격 (3~6분)
   const SPARKLE = true;               // 타이핑 스파클 on/off
 
   // Dracula palette, weighted: white > purple > pink > cyan > yellow
@@ -234,6 +236,7 @@
     if (REDUCED) return;
     scheduleMeteor(field);
     scheduleUfo(field, UFO_FIRST);
+    scheduleAstro(field, ASTRO_FIRST);
     if (SPARKLE) installSparkle(field);
   }
 
@@ -372,6 +375,99 @@
     setTimeout(() => {
       launchUfo(field);
       scheduleUfo(field, UFO_GAP);
+    }, rand(gap[0], gap[1]));
+  }
+
+  // 👨‍🚀 우주비행사 — 회전 프레임을 도트 단위로 미리 계산 (CSS rotate는 도트가 뭉개져서)
+  const ASTRO_ROWS = [
+    '....WWWW....',
+    '...WWWWWWG..',
+    '..WWVVVVWG..',
+    '..WVHVVVVG..',
+    '..WVVVVVVG..',
+    '..WWVVVVWG..',
+    '.BWWWWWWWWB.',
+    'WWWWWPPWWWGG',
+    'WG.WWWWWWG.G',
+    '...WWWWWWG..',
+    '...WWG.WWG..',
+    '...WWG.WWG..',
+    '...DDD.DDD..',
+  ];
+  const ASTRO_COL = { W: '#f8f8f2', G: '#a9a6c8', V: '#7b5fc4', H: '#e6fbff', B: '#6272a4', P: '#ff79c6', D: '#44475a' };
+  const ASTRO_FRAMES = 16;
+
+  const astroFrames = (() => {
+    const h = ASTRO_ROWS.length, w = ASTRO_ROWS[0].length;
+    const S = Math.ceil(Math.hypot(w, h)) + 2;
+    const frames = [];
+    for (let f = 0; f < ASTRO_FRAMES; f++) {
+      const a = (f / ASTRO_FRAMES) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      const dots = [];
+      for (let j = 0; j < S; j++) {
+        for (let i = 0; i < S; i++) {
+          // 3x3 슈퍼샘플링 → 가장 많이 걸린 색 (덜 뭉개지게)
+          const cnt = {};
+          let filled = 0;
+          for (let u = 0; u < 3; u++) {
+            for (let v = 0; v < 3; v++) {
+              const x = i + (u + 0.5) / 3 - S / 2, y = j + (v + 0.5) / 3 - S / 2;
+              const sx = Math.floor(x * ca + y * sa + w / 2), sy = Math.floor(-x * sa + y * ca + h / 2);
+              const ch = sy >= 0 && sy < h && sx >= 0 && sx < w ? ASTRO_ROWS[sy][sx] : '.';
+              if (ch !== '.') { cnt[ch] = (cnt[ch] || 0) + 1; filled++; }
+            }
+          }
+          if (filled >= 5) {
+            const ch = Object.keys(cnt).reduce((a, b) => (cnt[a] >= cnt[b] ? a : b));
+            dots.push([i, j, ASTRO_COL[ch]]);
+          }
+        }
+      }
+      frames.push(dots);
+    }
+    return { S, frames };
+  })();
+
+  function launchAstro(field) {
+    if (document.hidden) return;
+    const { S, frames } = astroFrames;
+    const cv = document.createElement('canvas');
+    cv.className = 'sooy-astro';
+    cv.width = cv.height = S;
+    cv.style.width = cv.style.height = S * PX + 'px';
+    const ctx = cv.getContext('2d');
+    const dir = Math.random() < 0.5 ? 1 : -1;               // 회전 방향
+    let f = randInt(0, ASTRO_FRAMES - 1);
+    const draw = () => {
+      ctx.clearRect(0, 0, S, S);
+      for (const [i, j, c] of frames[f]) { ctx.fillStyle = c; ctx.fillRect(i, j, 1, 1); }
+    };
+    draw();
+
+    const vw = window.innerWidth, vh = window.innerHeight, size = S * PX;
+    const ltr = Math.random() < 0.5;
+    const x0 = ltr ? -size - 10 : vw + 10, x1 = ltr ? vw + 10 : -size - 10;
+    const y0 = rand(0.15, 0.75) * vh, y1 = y0 + rand(-0.15, 0.15) * vh;
+    const dur = rand(70, 100);
+    cv.style.setProperty('--ax0', snap(x0) + 'px');
+    cv.style.setProperty('--ay0', snap(y0) + 'px');
+    cv.style.setProperty('--ax1', snap(x1) + 'px');
+    cv.style.setProperty('--ay1', snap(y1) + 'px');
+    cv.style.setProperty('--asteps', Math.round(Math.abs(x1 - x0) / PX));
+    cv.style.setProperty('--adur', dur.toFixed(1) + 's');
+
+    const spin = setInterval(() => {
+      f = (f + dir + ASTRO_FRAMES) % ASTRO_FRAMES;
+      draw();
+    }, rand(2000, 3000)); // 한 바퀴 약 30~50초
+    cv.addEventListener('animationend', () => { clearInterval(spin); cv.remove(); });
+    field.appendChild(cv);
+  }
+
+  function scheduleAstro(field, gap) {
+    setTimeout(() => {
+      launchAstro(field);
+      scheduleAstro(field, ASTRO_GAP);
     }, rand(gap[0], gap[1]));
   }
 
